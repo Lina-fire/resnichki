@@ -1,0 +1,42 @@
+/* Розовая тема «Реснички» */
+body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background-color: #fff5f8;
+    color: #333;
+}
+
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.5rem;
+    color: #ff69b4 !important;
+}
+
+.text-pink {
+    color: #ff69b4 !important;
+}
+
+.btn-pink {
+    background-color: #ff69b4;
+    border-color: #ff69b4;
+    color: white;
+}
+
+.btn-pink:hover {
+    background-color: #db7093;
+    border-color: #db7093;
+    color: white;
+}
+
+.carousel-img {
+    height: 500px;
+    object-fit: cover;
+}
+
+.card-img-fixed {
+    height: 220px;
+    object-fit: cover;
+}
+
+footer {
+    background-color: #2c2c2c !important;
+}

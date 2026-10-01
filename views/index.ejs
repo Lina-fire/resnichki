@@ -1,0 +1,54 @@
+<%- include('partials/header') %>
+
+<!-- Девиз сайта -->
+<div class="text-center my-5">
+    <h1 class="display-4 fw-bold text-pink"><%= slogan %></h1>
+    <p class="lead">Преврати свою страсть в профессию</p>
+</div>
+
+<!-- Слайдер на 3 слайда -->
+<div id="mainCarousel" class="carousel slide shadow rounded overflow-hidden" data-bs-ride="carousel">
+
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="2"></button>
+    </div>
+
+    <div class="carousel-inner">
+
+        <div class="carousel-item active">
+            <img src="/images/slide-1.jpg" class="d-block w-100 carousel-img" alt="Классическое наращивание">
+            <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-3">
+                <h5>Классическое наращивание</h5>
+                <p>Естественный вид и идеальная форма</p>
+            </div>
+        </div>
+
+        <div class="carousel-item">
+            <img src="/images/slide-2.jpg" class="d-block w-100 carousel-img" alt="Объёмное наращивание">
+            <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-3">
+                <h5>Объёмное наращивание 2D-3D</h5>
+                <p>Выразительный взгляд и глубина</p>
+            </div>
+        </div>
+
+        <div class="carousel-item">
+            <img src="/images/slide-3.jpg" class="d-block w-100 carousel-img" alt="Мега-объём">
+            <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-3">
+                <h5>Мега-объём и ламинирование</h5>
+                <p>Максимальная густота и уход</p>
+            </div>
+        </div>
+
+    </div>
+
+    <button class="carousel-control-prev" type="button" data-bs-target="#mainCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#mainCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+    </button>
+</div>
+
+<%- include('partials/footer') %>
