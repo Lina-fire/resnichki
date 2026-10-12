@@ -13,16 +13,20 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 app.use(session({
-    secret: process.env.SESSION_SECRET,
-    resave: false,
-    saveUninitialized: true
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: { maxAge: 1000 * 60 * 60 * 24 }
 }));
 
 app.use(express.static(path.join(__dirname, 'public')));
 
 const indexRouter = require('./routes/index');
+const authRouter = require('./routes/auth');
+
 app.use('/', indexRouter);
+app.use('/auth', authRouter);
 
 app.listen(PORT, () => {
-    console.log(`Сайт "Реснички" запущен: http://localhost:${PORT}`);
+  console.log(`Сайт "Реснички" запущен: http://localhost:${PORT}`);
 });
