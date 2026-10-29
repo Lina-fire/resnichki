@@ -1,69 +1,52 @@
 <%- include('partials/header') %>
-
-<h1 class="mb-4">Наши курсы</h1>
-
-<div class="row">
-
-    <div class="col-md-6 col-lg-4 mb-4">
-        <div class="card h-100 shadow-sm">
-            <img src="/images/slide-1.jpg" class="card-img-top card-img-fixed" alt="Классическое наращивание">
-            <div class="card-body d-flex flex-column">
-                <h5 class="card-title">Классическое наращивание</h5>
-                <p class="card-text flex-grow-1">Идеально для новичков. Освоите классическую технику с нуля.</p>
-                <ul class="list-unstyled">
-                    <li><strong>Длительность:</strong> 2 дня</li>
-                    <li><strong>Цена:</strong> 15 000 ₽</li>
-                </ul>
-                <a href="#" class="btn btn-pink mt-auto">Записаться</a>
-            </div>
+<div class="container mt-4">
+    <h1 class="mb-4">Наши курсы</h1>
+    <form method="GET" action="/catalog" class="row mb-4 bg-light p-3 rounded shadow-sm">
+        <div class="col-md-4 mb-2">
+            <label class="form-label">Направление</label>
+            <select name="category" class="form-select">
+                <option value="">Все направления</option>
+                <% categories.forEach(cat => { %>
+                    <option value="<%= cat.id %>" <%= currentCategory == cat.id ? 'selected' : '' %>>
+                        <%= cat.name %>
+                    </option>
+                <% }) %>
+            </select>
         </div>
-    </div>
-
-    <div class="col-md-6 col-lg-4 mb-4">
-        <div class="card h-100 shadow-sm">
-            <img src="/images/slide-2.jpg" class="card-img-top card-img-fixed" alt="Объёмное наращивание">
-            <div class="card-body d-flex flex-column">
-                <h5 class="card-title">Объёмное наращивание 2D-3D</h5>
-                <p class="card-text flex-grow-1">Для тех, кто уже умеет работать с классикой.</p>
-                <ul class="list-unstyled">
-                    <li><strong>Длительность:</strong> 3 дня</li>
-                    <li><strong>Цена:</strong> 22 000 ₽</li>
-                </ul>
-                <a href="#" class="btn btn-pink mt-auto">Записаться</a>
-            </div>
+        <div class="col-md-4 mb-2">
+            <label class="form-label">Сортировка</label>
+            <select name="sort" class="form-select">
+                <option value="new" <%= currentSort === 'new' ? 'selected' : '' %>>Сначала новые</option>
+                <option value="price_asc" <%= currentSort === 'price_asc' ? 'selected' : '' %>>Цена: по возрастанию</option>
+                <option value="price_desc" <%= currentSort === 'price_desc' ? 'selected' : '' %>>Цена: по убыванию</option>
+                <option value="name" <%= currentSort === 'name' ? 'selected' : '' %>>По наименованию</option>
+                <option value="year" <%= currentSort === 'year' ? 'selected' : '' %>>По длительности</option>
+            </select>
         </div>
-    </div>
-
-    <div class="col-md-6 col-lg-4 mb-4">
-        <div class="card h-100 shadow-sm">
-            <img src="/images/slide-3.jpg" class="card-img-top card-img-fixed" alt="Мега-объём">
-            <div class="card-body d-flex flex-column">
-                <h5 class="card-title">Мега-объём и мега-волум</h5>
-                <p class="card-text flex-grow-1">Продвинутый курс для профессионалов.</p>
-                <ul class="list-unstyled">
-                    <li><strong>Длительность:</strong> 4 дня</li>
-                    <li><strong>Цена:</strong> 30 000 ₽</li>
-                </ul>
-                <a href="#" class="btn btn-pink mt-auto">Записаться</a>
-            </div>
+        <div class="col-md-4 d-flex align-items-end mb-2">
+            <button type="submit" class="btn btn-pink w-100">Применить</button>
         </div>
-    </div>
-
-    <div class="col-md-6 col-lg-4 mb-4">
-        <div class="card h-100 shadow-sm">
-            <img src="/images/slide-1.jpg" class="card-img-top card-img-fixed" alt="Ламинирование">
-            <div class="card-body d-flex flex-column">
-                <h5 class="card-title">Ламинирование и ботокс ресниц</h5>
-                <p class="card-text flex-grow-1">Современные процедуры ухода и восстановления.</p>
-                <ul class="list-unstyled">
-                    <li><strong>Длительность:</strong> 2 дня</li>
-                    <li><strong>Цена:</strong> 18 000 ₽</li>
-                </ul>
-                <a href="#" class="btn btn-pink mt-auto">Записаться</a>
+    </form>
+    <div class="row">
+        <% if (products.length === 0) { %>
+            <div class="col-12"><p class="text-center text-muted py-5">Курсов не найдено.</p></div>
+        <% } %>
+        <% products.forEach(product => { %>
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <a href="/product/<%= product.id %>">
+                        <img src="<%= product.image_url || '/images/no-image.png' %>" class="card-img-top card-img-fixed" alt="<%= product.name %>">
+                    </a>
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">
+                            <a href="/product/<%= product.id %>" class="text-dark text-decoration-none"><%= product.name %></a>
+                        </h5>
+                        <p class="card-text text-muted flex-grow-1 small"><%= product.category_name %></p>
+                        <p class="fw-bold text-pink fs-4 mb-0"><%= product.price %> ₽</p>
+                    </div>
+                </div>
             </div>
-        </div>
+        <% }) %>
     </div>
-
 </div>
-
 <%- include('partials/footer') %>

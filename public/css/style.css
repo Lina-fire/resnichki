@@ -1,40 +1,39 @@
 body {
-  font-family: 'Segoe UI', Tahoma, sans-serif;
-  background-color: #fff5f8;
-  color: #333;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background-color: #fff5f8;
+    color: #333;
 }
-
 .navbar-brand {
-  font-weight: bold;
-  font-size: 1.5rem;
-  color: #ff69b4 !important;
+    font-weight: bold;
+    font-size: 1.5rem;
+    color: #ff69b4 !important;
 }
-
 .text-pink { color: #ff69b4 !important; }
-
 .btn-pink {
-  background-color: #ff69b4;
-  border-color: #ff69b4;
-  color: white;
+    background-color: #ff69b4;
+    border-color: #ff69b4;
+    color: white;
 }
 .btn-pink:hover {
-  background-color: #db7093;
-  border-color: #db7093;
-  color: white;
+    background-color: #db7093;
+    border-color: #db7093;
+    color: white;
 }
-
-.carousel-img { height: 500px; object-fit: cover; }
-.card-img-fixed { height: 220px; object-fit: cover; }
+.carousel-img {
+    height: 500px;
+    object-fit: cover;
+}
+.card-img-fixed {
+    height: 220px;
+    object-fit: cover;
+}
 footer { background-color: #2c2c2c !important; }
-
 .card { border: none; border-radius: 12px; }
-
 .form-control:focus {
-  border-color: #ff69b4;
-  box-shadow: 0 0 0 0.2rem rgba(255, 105, 180, 0.25);
+    border-color: #ff69b4;
+    box-shadow: 0 0 0 0.2rem rgba(255, 105, 180, 0.25);
 }
-
 .form-check-input:checked {
-  background-color: #ff69b4;
-  border-color: #ff69b4;
+    background-color: #ff69b4;
+    border-color: #ff69b4;
 }

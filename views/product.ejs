@@ -1,0 +1,51 @@
+<%- include('partials/header') %>
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/" class="text-pink">Главная</a></li>
+            <li class="breadcrumb-item"><a href="/catalog" class="text-pink">Каталог</a></li>
+            <li class="breadcrumb-item active"><%= product.name %></li>
+        </ol>
+    </nav>
+    <div class="row bg-white p-4 rounded shadow-sm">
+        <div class="col-md-6 mb-4">
+            <img src="<%= product.image_url || '/images/no-image.png' %>" class="img-fluid rounded w-100" style="max-height: 400px; object-fit: cover;" alt="<%= product.name %>">
+        </div>
+        <div class="col-md-6 d-flex flex-column">
+            <h1 class="mb-2"><%= product.name %></h1>
+            <p class="text-muted mb-3">Направление: <%= product.category_name %></p>
+            <h2 class="text-pink mb-4"><%= product.price %> ₽</h2>
+
+            <h5 class="mb-3">Характеристики курса:</h5>
+            <ul class="list-group list-group-flush mb-4">
+                <li class="list-group-item d-flex justify-content-between bg-transparent">
+                    <span>Уровень сложности:</span>
+                    <strong><%= product.model || 'Не указан' %></strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between bg-transparent">
+                    <span>Формат обучения:</span>
+                    <strong><%= product.country || 'Не указан' %></strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between bg-transparent">
+                    <span>Длительность:</span>
+                    <strong><%= product.year ? product.year + ' дн.' : 'Не указана' %></strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between bg-transparent">
+                    <span>Свободных мест:</span>
+                    <strong><%= product.stock_quantity %> мест</strong>
+                </li>
+            </ul>
+            <form action="/cart/add" method="POST" class="mt-auto">
+                <input type="hidden" name="product_id" value="<%= product.id %>">
+                <button type="submit" class="btn btn-pink btn-lg w-100">Записаться на курс</button>
+            </form>
+        </div>
+    </div>
+    <div class="row mt-4">
+        <div class="col-12 bg-white p-4 rounded shadow-sm">
+            <h4>Описание программы</h4>
+            <p class="mb-0"><%= product.description || 'Описание отсутствует.' %></p>
+        </div>
+    </div>
+</div>
+<%- include('partials/footer') %>
