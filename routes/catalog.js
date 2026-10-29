@@ -17,11 +17,11 @@ router.get('/catalog', async (req, res) => {
             params.push(category);
             paramIndex++;
         }
-        let orderBy = 'ORDER BY p.created_at DESC'; // По умолчанию - новые
+        let orderBy = 'ORDER BY p.created_at DESC'; 
         if (sort === 'price_asc') orderBy = 'ORDER BY p.price ASC';
         else if (sort === 'price_desc') orderBy = 'ORDER BY p.price DESC';
         else if (sort === 'name') orderBy = 'ORDER BY p.name ASC';
-        else if (sort === 'year') orderBy = 'ORDER BY p.year DESC';
+        else if (sort === 'duration') orderBy = 'ORDER BY p.duration_days DESC';
         query += ` ${orderBy}`;
         const result = await pool.query(query, params);
         const categories = await pool.query('SELECT * FROM categories ORDER BY name');
