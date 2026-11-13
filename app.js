@@ -18,6 +18,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 const indexRouter = require('./routes/index');
 const authRouter = require('./routes/auth');
 const catalogRouter = require('./routes/catalog'); 
+const cartRouter = require('./routes/cart');
+app.use('/', cartRouter);
 app.use('/', indexRouter);
 app.use('/auth', authRouter);
 app.use('/', catalogRouter); 
