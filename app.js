@@ -19,6 +19,8 @@ const indexRouter = require('./routes/index');
 const authRouter = require('./routes/auth');
 const catalogRouter = require('./routes/catalog'); 
 const cartRouter = require('./routes/cart');
+const profileRouter = require('./routes/profile');
+app.use('/', profileRouter);
 app.use('/', cartRouter);
 app.use('/', indexRouter);
 app.use('/auth', authRouter);

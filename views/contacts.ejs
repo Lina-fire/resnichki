@@ -1,21 +1,40 @@
 <%- include('partials/header') %>
-
-<h1 class="mb-4">Контакты</h1>
-
-<div class="row">
-    <div class="col-md-6">
-        <h4>Студия «Реснички»</h4>
-        <p><strong>Адрес:</strong> г. Москва, ул. Красоты, д. 15, офис 3</p>
-        <p><strong>Телефон:</strong> +7 (999) 123-45-67</p>
-        <p><strong>Email:</strong> info@resnichki.ru</p>
-        <p><strong>Режим работы:</strong> Пн–Сб, 10:00–20:00</p>
+    <div class="container mt-4">
+        <h1 class="mb-4">Контакты</h1>
+        <div class="row">
+            <div class="col-md-5 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h4 class="text-pink mb-3">Студия «Реснички»</h4>
+                        <p><strong>Адрес:</strong><br>
+                            г. Владимир, ул. Мира, д. 15, офис 3
+                        </p>
+                        <p><strong>Телефон:</strong><br>
+                            <a href="tel:+79991234567" class="text-dark">+7 (930) 741-21-17</a>
+                        </p>
+                        <p><strong>Email:</strong><br>
+                            <a href="mailto:info@resnichki.ru" class="text-dark">info@resnichki.ru</a>
+                        </p>
+                        <p><strong>Режим работы:</strong><br>
+                            Пн–Сб, 10:00–20:00
+                        </p>
+                        <hr>
+                        <h5 class="mb-2">Мы в соцсетях</h5>
+                        <p class="mb-1">Instagram: @resnichki_school</p>
+                        <p class="mb-1">Telegram: @resnichki_school</p>
+                        <p class="mb-0">VK: vk.com/resnichki_school</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-7 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body p-2">
+                        <iframe src="https://yandex.ru/map-widget/v1/?ll=40.407,56.129&z=15" width="100%" height="400"
+                            frameborder="0" style="border-radius:.5rem;">
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-    <div class="col-md-6">
-        <h4>Мы в соцсетях</h4>
-        <p>Instagram: @resnichki_school</p>
-        <p>Telegram: @resnichki_school</p>
-        <p>VK: vk.com/resnichki_school</p>
-    </div>
-</div>
-
-<%- include('partials/footer') %>
+    <%- include('partials/footer') %>
