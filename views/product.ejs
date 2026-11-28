@@ -23,7 +23,6 @@
                 <h2 class="text-pink mb-4">
                     <%= product.price %> ₽
                 </h2>
-
                 <h5 class="mb-3">Характеристики курса:</h5>
                 <ul class="list-group list-group-flush mb-4">
                     <li class="list-group-item d-flex justify-content-between bg-transparent">
@@ -51,10 +50,19 @@
                         </strong>
                     </li>
                 </ul>
-                <form action="/cart/add" method="POST" class="mt-auto">
-                    <input type="hidden" name="product_id" value="<%= product.id %>">
-                    <button type="submit" class="btn btn-pink btn-lg w-100">Записаться на курс</button>
-                </form>
+                <div id="cartAlertBox"></div>
+                <% if (user) { %>
+                    <form id="addToCartForm" class="mt-auto" novalidate>
+                        <input type="hidden" name="product_id" value="<%= product.id %>">
+                        <button type="submit" class="btn btn-pink btn-lg w-100">В корзину</button>
+                    </form>
+                <% } else { %>
+                    <div class="alert alert-info mt-auto mb-0">
+                        Чтобы записаться на курс,
+                        <a href="/auth/login" class="text-pink">войдите</a> или
+                        <a href="/auth/register" class="text-pink">зарегистрируйтесь</a>.
+                    </div>
+                <% } %>
             </div>
         </div>
         <div class="row mt-4">
@@ -66,4 +74,44 @@
             </div>
         </div>
     </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('addToCartForm');
+            if (!form) return;
+            const alertBox = document.getElementById('cartAlertBox');
+            function showAlert(type, message) {
+                alertBox.innerHTML = `
+                    <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                        ${message}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>`;
+            }
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                alertBox.innerHTML = '';
+                const productId = form.querySelector('[name="product_id"]').value;
+                const submitBtn = form.querySelector('button[type="submit"]');
+                submitBtn.disabled = true;
+                try {
+                    const response = await fetch('/cart/add', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ product_id: productId })
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        showAlert('success', result.message || 'Товар добавлен в корзину');
+                        setTimeout(() => { window.location.href = '/cart'; }, 800);
+                    } else {
+                        showAlert('danger', result.message || 'Не удалось добавить товар');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showAlert('danger', 'Ошибка соединения с сервером');
+                } finally {
+                    submitBtn.disabled = false;
+                }
+            });
+        });
+    </script>
     <%- include('partials/footer') %>

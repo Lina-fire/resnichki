@@ -1,0 +1,73 @@
+<%- include('../partials/header') %>
+<div class="container mt-4">
+  <h1 class="mb-4"><%= product ? 'Редактирование курса' : 'Новый курс' %></h1>
+
+  <form method="POST"
+        action="<%= product ? '/admin/products/' + product.id : '/admin/products' %>"
+        class="bg-white p-4 rounded shadow-sm">
+
+    <div class="mb-3">
+      <label class="form-label">Название</label>
+      <input type="text" name="name" class="form-control" required
+             value="<%= product ? product.name : '' %>">
+    </div>
+
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Цена, ₽</label>
+        <input type="number" step="0.01" name="price" class="form-control" required
+               value="<%= product ? product.price : '' %>">
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Свободных мест</label>
+        <input type="number" name="stock_quantity" class="form-control"
+               value="<%= product ? product.stock_quantity : 0 %>">
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Категория</label>
+        <select name="category_id" class="form-select">
+          <option value="">— не указана —</option>
+          <% categories.forEach(c => { %>
+            <option value="<%= c.id %>"
+              <%= product && product.category_id === c.id ? 'selected' : '' %>>
+              <%= c.name %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Уровень сложности</label>
+        <input type="text" name="level" class="form-control"
+               value="<%= product ? product.level : '' %>">
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Формат</label>
+        <input type="text" name="format" class="form-control"
+               value="<%= product ? product.format : '' %>">
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Длительность, дн.</label>
+        <input type="number" name="duration_days" class="form-control"
+               value="<%= product ? product.duration_days : '' %>">
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Ссылка на изображение</label>
+      <input type="text" name="image_url" class="form-control"
+             value="<%= product ? product.image_url : '' %>">
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Описание</label>
+      <textarea name="description" class="form-control" rows="4"><%= product ? product.description : '' %></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-pink">Сохранить</button>
+    <a href="/admin/products" class="btn btn-outline-secondary">Отмена</a>
+  </form>
+</div>
+<%- include('../partials/footer') %>

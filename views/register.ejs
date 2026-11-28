@@ -1,78 +1,67 @@
 <%- include('partials/header') %>
-
 <div class="row justify-content-center">
-  <div class="col-md-8 col-lg-6">
-    <div class="card shadow-sm">
-      <div class="card-body p-4">
-        <h2 class="text-center mb-4 text-pink">Регистрация</h2>
-
-        <div id="alertBox"></div>
-
-        <form id="registerForm" novalidate>
-          <div class="row">
-            <div class="col-md-6 mb-3">
-              <label for="name" class="form-label">Имя *</label>
-              <input type="text" class="form-control" id="name" name="name" required>
-              <div class="invalid-feedback" id="error-name"></div>
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="text-center mb-4 text-pink">Регистрация</h2>
+                <div id="alertBox"></div>
+                <form id="registerForm" novalidate>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">Имя *</label>
+                            <input type="text" class="form-control" id="name" name="name" required>
+                            <div class="invalid-feedback" id="error-name"></div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="surname" class="form-label">Фамилия *</label>
+                            <input type="text" class="form-control" id="surname" name="surname" required>
+                            <div class="invalid-feedback" id="error-surname"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="patronymic" class="form-label">Отчество</label>
+                        <input type="text" class="form-control" id="patronymic" name="patronymic">
+                        <div class="invalid-feedback" id="error-patronymic"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="login" class="form-label">Логин *</label>
+                        <input type="text" class="form-control" id="login" name="login" required>
+                        <div class="form-text">Латиница, цифры и тире</div>
+                        <div class="invalid-feedback" id="error-login"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email *</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                        <div class="invalid-feedback" id="error-email"></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="password" class="form-label">Пароль *</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                            <div class="form-text">Минимум 6 символов</div>
+                            <div class="invalid-feedback" id="error-password"></div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="password_repeat" class="form-label">Повтор пароля *</label>
+                            <input type="password" class="form-control" id="password_repeat" name="password_repeat" required>
+                            <div class="invalid-feedback" id="error-password_repeat"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="rules" name="rules" required>
+                        <label class="form-check-label" for="rules">
+                            Я согласен с <a href="#" class="text-pink">правилами регистрации</a> *
+                        </label>
+                        <div class="invalid-feedback" id="error-rules"></div>
+                    </div>
+                    <button type="submit" class="btn btn-pink w-100">Зарегистрироваться</button>
+                </form>
+                <p class="text-center mt-3 mb-0">
+                    Уже есть аккаунт? <a href="/auth/login" class="text-pink">Войти</a>
+                </p>
             </div>
-            <div class="col-md-6 mb-3">
-              <label for="surname" class="form-label">Фамилия *</label>
-              <input type="text" class="form-control" id="surname" name="surname" required>
-              <div class="invalid-feedback" id="error-surname"></div>
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <label for="patronymic" class="form-label">Отчество</label>
-            <input type="text" class="form-control" id="patronymic" name="patronymic">
-            <div class="invalid-feedback" id="error-patronymic"></div>
-          </div>
-
-          <div class="mb-3">
-            <label for="login" class="form-label">Логин *</label>
-            <input type="text" class="form-control" id="login" name="login" required>
-            <div class="form-text">Латиница, цифры и тире</div>
-            <div class="invalid-feedback" id="error-login"></div>
-          </div>
-
-          <div class="mb-3">
-            <label for="email" class="form-label">Email *</label>
-            <input type="email" class="form-control" id="email" name="email" required>
-            <div class="invalid-feedback" id="error-email"></div>
-          </div>
-
-          <div class="row">
-            <div class="col-md-6 mb-3">
-              <label for="password" class="form-label">Пароль *</label>
-              <input type="password" class="form-control" id="password" name="password" required>
-              <div class="form-text">Минимум 6 символов</div>
-              <div class="invalid-feedback" id="error-password"></div>
-            </div>
-            <div class="col-md-6 mb-3">
-              <label for="password_repeat" class="form-label">Повтор пароля *</label>
-              <input type="password" class="form-control" id="password_repeat" name="password_repeat" required>
-              <div class="invalid-feedback" id="error-password_repeat"></div>
-            </div>
-          </div>
-
-          <div class="mb-3 form-check">
-            <input type="checkbox" class="form-check-input" id="rules" name="rules" required>
-            <label class="form-check-label" for="rules">
-              Я согласен с <a href="#" class="text-pink">правилами регистрации</a> *
-            </label>
-            <div class="invalid-feedback" id="error-rules"></div>
-          </div>
-
-          <button type="submit" class="btn btn-pink w-100">Зарегистрироваться</button>
-        </form>
-
-        <p class="text-center mt-3 mb-0">
-          Уже есть аккаунт? <a href="/auth/login" class="text-pink">Войти</a>
-        </p>
-      </div>
+        </div>
     </div>
-  </div>
 </div>
-
 <script src="/js/register.js"></script>
 <%- include('partials/footer') %>

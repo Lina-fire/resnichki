@@ -1,0 +1,71 @@
+<%- include('../partials/header') %>
+<div class="container mt-4">
+
+  <% if (msg) { %>
+    <div class="alert alert-<%= msgType %> alert-dismissible fade show">
+      <%= msg %>
+      <button class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  <% } %>
+  <h1 class="mb-4">Заказы</h1>
+  <ul class="nav nav-pills mb-3">
+    <li class="nav-item"><a class="nav-link <%= currentStatus === '' ? 'active' : '' %>" href="/admin/orders">Все</a></li>
+    <li class="nav-item"><a class="nav-link <%= currentStatus === 'new' ? 'active' : '' %>" href="/admin/orders?status=new">Новые</a></li>
+    <li class="nav-item"><a class="nav-link <%= currentStatus === 'confirmed' ? 'active' : '' %>" href="/admin/orders?status=confirmed">Подтверждённые</a></li>
+    <li class="nav-item"><a class="nav-link <%= currentStatus === 'cancelled' ? 'active' : '' %>" href="/admin/orders?status=cancelled">Отменённые</a></li>
+  </ul>
+  <div class="table-responsive bg-white p-3 rounded shadow-sm">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>№</th><th>Дата</th><th>Заказчик</th><th>Товаров</th>
+          <th>Сумма</th><th>Статус</th><th>Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% orders.forEach(o => { %>
+          <tr>
+            <td><%= o.id %></td>
+            <td><%= new Date(o.created_at).toLocaleString('ru-RU') %></td>
+            <td>
+              <%= o.customer_name %><br>
+              <small class="text-muted"><%= o.customer_email %></small>
+            </td>
+            <td><%= o.items_count %></td>
+            <td><%= Number(o.total_sum).toFixed(2) %> ₽</td>
+            <td>
+              <% if (o.status === 'new') { %>
+                <span class="badge bg-warning text-dark">Новый</span>
+              <% } else if (o.status === 'confirmed') { %>
+                <span class="badge bg-success">Подтверждён</span>
+              <% } else { %>
+                <span class="badge bg-danger">Отменён</span>
+                <% if (o.cancellation_reason) { %>
+                  <div class="small text-muted mt-1">Причина: <%= o.cancellation_reason %></div>
+                <% } %>
+              <% } %>
+            </td>
+            <td>
+              <% if (o.status === 'new') { %>
+                <form method="POST" action="/admin/orders/<%= o.id %>/confirm" class="d-inline">
+                  <button class="btn btn-sm btn-success">Подтвердить</button>
+                </form>
+              <% } %>
+              <% if (o.status !== 'cancelled') { %>
+                <form method="POST" action="/admin/orders/<%= o.id %>/cancel" class="d-inline-flex gap-1 mt-1">
+                  <input type="text" name="reason" class="form-control form-control-sm"
+                         placeholder="Причина отмены" required style="width:170px">
+                  <button class="btn btn-sm btn-danger">Отменить</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+        <% if (orders.length === 0) { %>
+          <tr><td colspan="7" class="text-center text-muted">Заказов нет</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/footer') %>

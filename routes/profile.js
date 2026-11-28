@@ -8,11 +8,13 @@ function isAuth(req, res, next) {
 router.get('/profile', isAuth, async (req, res) => {
     try {
         const userId = req.session.user.id;
+
         const ordersResult = await pool.query(
-            `SELECT o.id,
-                    o.status,
-                    o.total_sum,
+            `SELECT o.id, 
+                    o.status, 
+                    o.total_sum, 
                     o.created_at,
+                    o.cancellation_reason, -- <--- ВОТ ЭТА СТРОКА ОЧЕНЬ ВАЖНА
                     COALESCE(SUM(oi.quantity), 0) AS items_count,
                     STRING_AGG(p.name, ', ' ORDER BY p.name) AS product_names
              FROM orders o
@@ -23,6 +25,7 @@ router.get('/profile', isAuth, async (req, res) => {
              ORDER BY o.created_at DESC`,
             [userId]
         );
+
         res.render('profile', {
             title: 'Личный кабинет',
             user: req.session.user,
