@@ -46,7 +46,12 @@ router.post('/register', async (req, res) => {
             'INSERT INTO users (name, surname, patronymic, login, email, password_hash) VALUES ($1, $2, $3, $4, $5, $6)',
             [name.trim(), surname.trim(), patronymic?.trim() || null, login.trim(), email.trim(), passwordHash]
         );
-        return res.json({ success: true, message: 'Регистрация прошла успешно!', redirect: '/' });
+        // После регистрации — на каталог
+        return res.json({
+            success: true,
+            message: 'Регистрация прошла успешно!',
+            redirect: '/catalog'
+        });
     } catch (err) {
         console.error('Ошибка регистрации:', err);
         return res.status(500).json({ success: false, message: 'Ошибка сервера' });
@@ -72,7 +77,6 @@ router.post('/login', async (req, res) => {
         }
         const user = result.rows[0];
         const isMatch = await bcrypt.compare(password, user.password_hash);
-
         if (!isMatch) {
             return res.status(400).json({ success: false, errors: { password: 'Неверный пароль' } });
         }
@@ -83,7 +87,6 @@ router.post('/login', async (req, res) => {
             email: user.email,
             role: user.role
         };
-
         return res.json({ success: true, message: 'Вы успешно вошли!', redirect: '/' });
     } catch (err) {
         console.error('Ошибка авторизации:', err);
@@ -93,5 +96,4 @@ router.post('/login', async (req, res) => {
 router.get('/logout', (req, res) => {
     req.session.destroy(() => res.redirect('/'));
 });
-
 module.exports = router;

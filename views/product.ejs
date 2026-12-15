@@ -1,117 +1,109 @@
 <%- include('partials/header') %>
-    <div class="container mt-4">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="/" class="text-pink">Главная</a></li>
-                <li class="breadcrumb-item"><a href="/catalog" class="text-pink">Каталог</a></li>
-                <li class="breadcrumb-item active">
-                    <%= product.name %>
-                </li>
-            </ol>
-        </nav>
-        <div class="row bg-white p-4 rounded shadow-sm">
-            <div class="col-md-6 mb-4">
-                <img src="<%= product.image_url || '/images/no-image.png' %>" class="img-fluid rounded w-100"
-                    style="max-height: 400px; object-fit: cover;" alt="<%= product.name %>">
-            </div>
-            <div class="col-md-6 d-flex flex-column">
-                <h1 class="mb-2">
-                    <%= product.name %>
-                </h1>
-                <p class="text-muted mb-3">Направление: <%= product.category_name %>
-                </p>
-                <h2 class="text-pink mb-4">
-                    <%= product.price %> ₽
-                </h2>
-                <h5 class="mb-3">Характеристики курса:</h5>
-                <ul class="list-group list-group-flush mb-4">
-                    <li class="list-group-item d-flex justify-content-between bg-transparent">
-                        <span>Уровень сложности:</span>
-                        <strong>
-                            <%= product.level || 'Не указан' %>
-                        </strong>
-                    </li>
-                    <li class="list-group-item d-flex justify-content-between bg-transparent">
-                        <span>Формат обучения:</span>
-                        <strong>
-                            <%= product.format || 'Не указан' %>
-                        </strong>
-                    </li>
-                    <li class="list-group-item d-flex justify-content-between bg-transparent">
-                        <span>Длительность:</span>
-                        <strong>
-                            <%= product.duration_days ? product.duration_days + ' дн.' : 'Не указана' %>
-                        </strong>
-                    </li>
-                    <li class="list-group-item d-flex justify-content-between bg-transparent">
-                        <span>Свободных мест:</span>
-                        <strong>
-                            <%= product.stock_quantity %> мест
-                        </strong>
-                    </li>
-                </ul>
-                <div id="cartAlertBox"></div>
-                <% if (user) { %>
-                    <form id="addToCartForm" class="mt-auto" novalidate>
-                        <input type="hidden" name="product_id" value="<%= product.id %>">
-                        <button type="submit" class="btn btn-pink btn-lg w-100">В корзину</button>
-                    </form>
-                <% } else { %>
-                    <div class="alert alert-info mt-auto mb-0">
-                        Чтобы записаться на курс,
-                        <a href="/auth/login" class="text-pink">войдите</a> или
-                        <a href="/auth/register" class="text-pink">зарегистрируйтесь</a>.
-                    </div>
-                <% } %>
-            </div>
-        </div>
-        <div class="row mt-4">
-            <div class="col-12 bg-white p-4 rounded shadow-sm">
-                <h4>Описание программы</h4>
-                <p class="mb-0">
-                    <%= product.description || 'Описание отсутствует.' %>
-                </p>
-            </div>
-        </div>
+<div class="container mt-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="/" class="text-pink">Главная</a></li>
+      <li class="breadcrumb-item"><a href="/catalog" class="text-pink">Каталог</a></li>
+      <li class="breadcrumb-item active"><%= product.name %></li>
+    </ol>
+  </nav>
+  <div class="row bg-white p-4 rounded shadow-sm">
+    <div class="col-md-6 mb-4">
+      <img src="<%= product.image_url || '/images/no-image.png' %>"
+           class="img-fluid rounded w-100"
+           style="max-height: 400px; object-fit: cover;"
+           alt="<%= product.name %>">
     </div>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const form = document.getElementById('addToCartForm');
-            if (!form) return;
-            const alertBox = document.getElementById('cartAlertBox');
-            function showAlert(type, message) {
-                alertBox.innerHTML = `
-                    <div class="alert alert-${type} alert-dismissible fade show" role="alert">
-                        ${message}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>`;
-            }
-            form.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                alertBox.innerHTML = '';
-                const productId = form.querySelector('[name="product_id"]').value;
-                const submitBtn = form.querySelector('button[type="submit"]');
-                submitBtn.disabled = true;
-                try {
-                    const response = await fetch('/cart/add', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ product_id: productId })
-                    });
-                    const result = await response.json();
-                    if (result.success) {
-                        showAlert('success', result.message || 'Товар добавлен в корзину');
-                        setTimeout(() => { window.location.href = '/cart'; }, 800);
-                    } else {
-                        showAlert('danger', result.message || 'Не удалось добавить товар');
-                    }
-                } catch (err) {
-                    console.error(err);
-                    showAlert('danger', 'Ошибка соединения с сервером');
-                } finally {
-                    submitBtn.disabled = false;
-                }
-            });
-        });
-    </script>
-    <%- include('partials/footer') %>
+    <div class="col-md-6 d-flex flex-column">
+      <h1 class="mb-2"><%= product.name %></h1>
+      <p class="text-muted mb-3">Направление: <%= product.category_name %></p>
+      <h2 class="text-pink mb-4"><%= product.price %> ₽</h2>
+      <h5 class="mb-3">Характеристики курса:</h5>
+      <ul class="list-group list-group-flush mb-4">
+        <li class="list-group-item d-flex justify-content-between bg-transparent">
+          <span>Уровень сложности:</span><strong><%= product.level || 'Не указан' %></strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between bg-transparent">
+          <span>Формат:</span><strong><%= product.format || 'Не указан' %></strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between bg-transparent">
+          <span>Длительность:</span>
+          <strong><%= product.duration_days ? product.duration_days + ' дн.' : 'Не указана' %></strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between bg-transparent">
+          <span>Свободных мест:</span><strong><%= product.stock_quantity %> мест</strong>
+        </li>
+      </ul>
+      <div id="cartAlertBox"></div>
+      <% if (user) { %>
+        <form id="addToCartForm" class="mt-auto">
+          <input type="hidden" name="product_id" value="<%= product.id %>">
+          <button type="submit" class="btn btn-pink btn-lg w-100">В корзину</button>
+        </form>
+      <% } else { %>
+        <button type="button" class="btn btn-pink btn-lg w-100 mt-auto"
+                onclick="showAuthRequired('Чтобы записаться на курс, войдите в аккаунт.')">
+          В корзину
+        </button>
+        <div class="alert alert-info mt-2 mb-0">
+          Для записи на курс нужно
+          <a href="/auth/login" class="text-pink">войти</a> или
+          <a href="/auth/register" class="text-pink">зарегистрироваться</a>.
+        </div>
+      <% } %>
+    </div>
+  </div>
+<div class="row mt-4 mb-5 pb-4">
+    <div class="col-12 bg-white p-4 rounded shadow-sm">
+      <h4>Описание программы</h4>
+      <p class="mb-0"><%= product.description || 'Описание отсутствует.' %></p>
+    </div>
+  </div>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('addToCartForm');
+  if (!form) return;
+  const alertBox = document.getElementById('cartAlertBox');
+
+  function showAlert(type, message) {
+    alertBox.innerHTML = `
+      <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>`;
+  }
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    alertBox.innerHTML = '';
+    const productId = form.querySelector('[name="product_id"]').value;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    try {
+      const response = await fetch('/cart/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ product_id: productId })
+      });
+      if (response.status === 401) {
+        showAuthRequired('Сессия истекла. Войдите снова, чтобы добавить товар в корзину.');
+        return;
+      }
+      const result = await response.json();
+      if (result.success) {
+        showAlert('success', result.message || 'Товар добавлен в корзину');
+        setTimeout(() => { window.location.href = '/cart'; }, 800);
+      } else {
+        showAlert('danger', result.message || 'Не удалось добавить товар');
+      }
+    } catch (err) {
+      console.error(err);
+      showAlert('danger', 'Ошибка соединения с сервером');
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+});
+</script>
+<%- include('partials/footer') %>

@@ -1,8 +1,8 @@
 <%- include('../partials/header') %>
 <div class="container mt-4">
 
-  <% if (msg) { %>
-    <div class="alert alert-<%= msgType %> alert-dismissible fade show">
+  <% if (typeof msg !== 'undefined' && msg) { %>
+    <div class="alert alert-<%= msgType || 'success' %> alert-dismissible fade show">
       <%= msg %>
       <button class="btn-close" data-bs-dismiss="alert"></button>
     </div>
@@ -10,14 +10,16 @@
 
   <h1 class="mb-4">Категории</h1>
 
-  <form method="POST" action="/admin/categories" class="d-flex gap-2 mb-3">
+  <form method="POST" action="/admin/categories" class="d-flex gap-2 mb-4" style="max-width:500px">
     <input type="text" name="name" class="form-control" placeholder="Название категории" required>
     <button class="btn btn-pink">Добавить</button>
   </form>
 
   <div class="table-responsive bg-white p-3 rounded shadow-sm">
     <table class="table align-middle">
-      <thead><tr><th>ID</th><th>Название</th><th>Курсов</th><th>Действия</th></tr></thead>
+      <thead>
+        <tr><th>ID</th><th>Название</th><th>Курсов</th><th>Действия</th></tr>
+      </thead>
       <tbody>
         <% categories.forEach(c => { %>
           <tr>
@@ -26,12 +28,16 @@
             <td><%= c.products_count %></td>
             <td>
               <form method="POST" action="/admin/categories/<%= c.id %>/delete"
-                    onsubmit="return confirm('Удалить категорию?');">
+                    class="d-inline"
+                    onsubmit="return confirm('Удалить категорию «<%= c.name %>»?');">
                 <button class="btn btn-sm btn-outline-danger">Удалить</button>
               </form>
             </td>
           </tr>
         <% }) %>
+        <% if (categories.length === 0) { %>
+          <tr><td colspan="4" class="text-center text-muted">Категорий нет</td></tr>
+        <% } %>
       </tbody>
     </table>
   </div>

@@ -1,85 +1,66 @@
 <%- include('partials/header') %>
-    <div class="container mt-4">
-        <h1 class="mb-4">Личный кабинет</h1>
-        <div class="card shadow-sm mb-4">
-            <div class="card-body">
-                <p class="mb-1"><strong>Имя:</strong>
-                    <%= user.name %>
-                </p>
-                <p class="mb-1"><strong>Логин:</strong>
-                    <%= user.login %>
-                </p>
-                <p class="mb-0"><strong>Email:</strong>
-                    <%= user.email %>
-                </p>
-            </div>
+<div class="container mt-4">
+    <h1 class="mb-4">Личный кабинет</h1>
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <p class="mb-1"><strong>Имя:</strong> <%= user.name %></p>
+            <p class="mb-1"><strong>Логин:</strong> <%= user.login %></p>
+            <p class="mb-0"><strong>Email:</strong> <%= user.email %></p>
         </div>
-        <h3 class="mb-3">Мои заказы</h3>
-        <% if (orders.length===0) { %>
-            <div class="alert alert-secondary">У вас пока нет заказов.</div>
-            <% } else { %>
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle bg-white shadow-sm rounded">
-                        <thead class="table-light">
-                            <tr>
-                                <th>№</th>
-                                <th>Дата</th>
-                                <th>Курсы</th>
-                                <th>Кол-во</th>
-                                <th>Сумма</th>
-                                <th>Статус</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <% orders.forEach(order=> { %>
-                                <tr>
-                                    <td>
-                                        <%= order.id %>
-                                    </td>
-                                    <td>
-                                        <%= new Date(order.created_at).toLocaleDateString('ru-RU') %>
-                                    </td>
-                                    <td class="small">
-                                        <%= order.product_names %>
-                                    </td>
-                                    <td>
-                                        <%= order.items_count %>
-                                    </td>
-                                    <td class="fw-bold text-pink">
-                                        <%= Number(order.total_sum).toFixed(2) %> ₽
-                                    </td>
-                                    <td>
-                                        <% if (order.status==='new' ) { %>
-                                            <span class="badge bg-warning text-dark">Новый</span>
-                                            <% } else if (order.status==='processing' ) { %>
-                                                <span class="badge bg-info text-dark">В обработке</span>
-                                                <% } else if (order.status==='completed' ) { %>
-                                                    <span class="badge bg-success">Выполнен</span>
-                                                    <% } else <% if (order.status==='cancelled' &&
-                                                        order.cancellation_reason) { %>
-                                                        <div class="alert alert-danger py-2 px-3 mt-2 mb-0 small">
-                                                            <strong>Причина отмены:</strong>
-                                                            <%= order.cancellation_reason %>
-                                                        </div>
-                                                        <% } %>
-                </div>
-                <% } %>
-                    <% } %>
-                        </td>
-                        <td class="text-end">
-                            <% if (order.status==='new' ) { %>
-                                <form action="/profile/orders/<%= order.id %>/delete" method="POST"
-                                    onsubmit="return confirm('Удалить заказ №<%= order.id %>?');">
-                                    <button class="btn btn-sm btn-outline-danger">Удалить</button>
-                                </form>
-                                <% } %>
-                        </td>
-                        </tr>
-                        <% }) %>
-                            </tbody>
-                            </table>
     </div>
-    <% } %>
+    <h3 class="mb-3">Мои заказы</h3>
+    <% if (!orders || orders.length === 0) { %>
+        <div class="alert alert-secondary">У вас пока нет заказов.</div>
+    <% } else { %>
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle bg-white">
+                <thead class="table-light">
+                    <tr>
+                        <th>№</th>
+                        <th>Дата</th>
+                        <th>Курсы</th>
+                        <th>Кол-во</th>
+                        <th>Сумма</th>
+                        <th>Статус</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% orders.forEach(o => { %>
+                        <tr>
+                            <td><%= o.id %></td>
+                            <td><%= new Date(o.created_at).toLocaleDateString('ru-RU') %></td>
+                            <td><%= o.product_names || '—' %></td>
+                            <td><%= o.items_count %></td>
+                            <td><%= Number(o.total_sum).toFixed(2) %> ₽</td>
+                            <td>
+                                <% if (o.status === 'new') { %>
+                                    <span class="badge bg-warning text-dark">Новый</span>
+                                <% } else if (o.status === 'confirmed') { %>
+                                    <span class="badge bg-success">Подтверждён</span>
+                                <% } else if (o.status === 'cancelled') { %>
+                                    <span class="badge bg-danger">Отменён</span>
+                                    <% if (o.cancellation_reason) { %>
+                                        <br><small class="text-muted"><%= o.cancellation_reason %></small>
+                                    <% } %>
+                                <% } %>
+                            </td>
+                            <td>
+                                <% if (o.status === 'new') { %>
+                                    <form method="POST"
+                                          action="/profile/orders/<%= o.id %>/delete"
+                                          onsubmit="return confirm('Удалить заказ №<%= o.id %>?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            Удалить
+                                        </button>
+                                    </form>
+                                <% } %>
+                            </td>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
         </div>
-        <%- include('partials/footer') %>
+    <% } %>
+</div>
+<%- include('partials/footer') %>

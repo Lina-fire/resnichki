@@ -1,9 +1,7 @@
 <%- include('partials/header') %>
-
 <div class="container mt-4">
     <h1 class="mb-4">Корзина</h1>
     <div id="alertBox"></div>
-
     <% if (items.length === 0) { %>
         <div class="alert alert-info">Ваша корзина пуста. <a href="/catalog" class="text-pink">Перейти в каталог</a></div>
     <% } else { %>
@@ -40,7 +38,6 @@
                     </div>
                 <% }) %>
             </div>
-
             <div class="col-lg-4">
                 <div class="card shadow-sm">
                     <div class="card-body">
@@ -65,6 +62,5 @@
         </div>
     <% } %>
 </div>
-
 <script src="/js/cart.js"></script>
 <%- include('partials/footer') %>

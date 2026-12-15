@@ -1,37 +1,56 @@
 <%- include('../partials/header') %>
-<div class="container mt-4">
-  <h1 class="mb-4"><%= product ? 'Редактирование курса' : 'Новый курс' %></h1>
+<div class="container page">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="/admin/products" class="text-pink">Курсы</a></li>
+      <li class="breadcrumb-item active"><%= product && product.id ? 'Редактирование' : 'Новый курс' %></li>
+    </ol>
+  </nav>
 
+  <h1 class="mb-4"><%= product && product.id ? 'Редактирование курса' : 'Новый курс' %></h1>
+
+  <% if (typeof msg !== 'undefined' && msg) { %>
+    <div class="alert alert-<%= msgType || 'success' %> alert-dismissible fade show">
+      <%= msg %>
+      <button class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  <% } %>
+
+  <% if (errors && errors.general) { %>
+    <div class="alert alert-danger"><%= errors.general %></div>
+  <% } %>
+
+  <!-- ВАЖНО: enctype="multipart/form-data" обязателен для загрузки файлов -->
   <form method="POST"
-        action="<%= product ? '/admin/products/' + product.id : '/admin/products' %>"
-        class="bg-white p-4 rounded shadow-sm">
+        action="<%= product && product.id ? '/admin/products/' + product.id : '/admin/products' %>"
+        enctype="multipart/form-data"
+        class="bg-white p-4 rounded shadow-sm" novalidate>
 
     <div class="mb-3">
       <label class="form-label">Название</label>
-      <input type="text" name="name" class="form-control" required
-             value="<%= product ? product.name : '' %>">
+      <input type="text" name="name" class="form-control <%= errors && errors.name ? 'is-invalid' : '' %>" required value="<%= product ? product.name : '' %>">
+      <% if (errors && errors.name) { %><div class="invalid-feedback"><%= errors.name %></div><% } %>
     </div>
 
     <div class="row">
       <div class="col-md-4 mb-3">
         <label class="form-label">Цена, ₽</label>
-        <input type="number" step="0.01" name="price" class="form-control" required
-               value="<%= product ? product.price : '' %>">
+        <input type="number" step="0.01" min="200" name="price" class="form-control <%= errors && errors.price ? 'is-invalid' : '' %>" required value="<%= product ? product.price : '' %>">
+        <% if (errors && errors.price) { %><div class="invalid-feedback"><%= errors.price %></div><% } else { %><div class="form-text">Не меньше 200 ₽</div><% } %>
       </div>
+
       <div class="col-md-4 mb-3">
         <label class="form-label">Свободных мест</label>
-        <input type="number" name="stock_quantity" class="form-control"
-               value="<%= product ? product.stock_quantity : 0 %>">
+        <input type="number" min="0" step="1" name="stock_quantity" class="form-control <%= errors && errors.stock_quantity ? 'is-invalid' : '' %>" value="<%= product ? product.stock_quantity : 0 %>">
+        <% if (errors && errors.stock_quantity) { %><div class="invalid-feedback"><%= errors.stock_quantity %></div><% } %>
       </div>
+
       <div class="col-md-4 mb-3">
         <label class="form-label">Категория</label>
         <select name="category_id" class="form-select">
           <option value="">— не указана —</option>
           <% categories.forEach(c => { %>
-            <option value="<%= c.id %>"
-              <%= product && product.category_id === c.id ? 'selected' : '' %>>
-              <%= c.name %>
-            </option>
+            <option value="<%= c.id %>" <%= product && String(product.category_id) === String(c.id) ? 'selected' : '' %>><%= c.name %></option>
           <% }) %>
         </select>
       </div>
@@ -40,25 +59,52 @@
     <div class="row">
       <div class="col-md-4 mb-3">
         <label class="form-label">Уровень сложности</label>
-        <input type="text" name="level" class="form-control"
-               value="<%= product ? product.level : '' %>">
+        <input type="text" name="level" class="form-control <%= errors && errors.level ? 'is-invalid' : '' %>" placeholder="Например: Начальный" value="<%= product ? product.level : '' %>">
+        <% if (errors && errors.level) { %><div class="invalid-feedback"><%= errors.level %></div><% } else { %><div class="form-text">Буквы или число</div><% } %>
       </div>
+
       <div class="col-md-4 mb-3">
         <label class="form-label">Формат</label>
-        <input type="text" name="format" class="form-control"
-               value="<%= product ? product.format : '' %>">
+        <input type="text" name="format" class="form-control <%= errors && errors.format ? 'is-invalid' : '' %>" placeholder="Например: Онлайн" value="<%= product ? product.format : '' %>">
+        <% if (errors && errors.format) { %><div class="invalid-feedback"><%= errors.format %></div><% } else { %><div class="form-text">Русские буквы</div><% } %>
       </div>
+
       <div class="col-md-4 mb-3">
         <label class="form-label">Длительность, дн.</label>
-        <input type="number" name="duration_days" class="form-control"
-               value="<%= product ? product.duration_days : '' %>">
+        <input type="number" min="1" step="1" name="duration_days" required class="form-control <%= errors && errors.duration_days ? 'is-invalid' : '' %>" value="<%= product ? product.duration_days : '' %>">
+        <% if (errors && errors.duration_days) { %><div class="invalid-feedback"><%= errors.duration_days %></div><% } else { %><div class="form-text">Больше 0</div><% } %>
       </div>
     </div>
 
-    <div class="mb-3">
-      <label class="form-label">Ссылка на изображение</label>
-      <input type="text" name="image_url" class="form-control"
-             value="<%= product ? product.image_url : '' %>">
+    <!-- БЛОК ФОТО -->
+    <div class="mb-4">
+      <label class="form-label d-block">Фото курса</label>
+      
+      <% if (product && product.image_url) { %>
+        <!-- Если фото есть, показываем текущее и предлагаем заменить -->
+        <div class="p-3 border rounded bg-light mb-3 d-flex align-items-center gap-3" id="currentImageBlock">
+          <img src="<%= product.image_url %>" alt="Текущее фото" style="width: 100px; height: 100px; object-fit: cover;" class="rounded shadow-sm">
+          
+          <div>
+            <div class="text-muted small mb-2">
+              <strong>Текущий файл:</strong> <%= product.image_url.split('/').pop() %>
+            </div>
+            <label for="imageFileInput" class="btn btn-sm btn-outline-secondary mb-0">Заменить фото</label>
+            <button type="button" class="btn btn-sm btn-outline-danger" id="btnDeleteImage" data-id="<%= product.id %>">Удалить</button>
+          </div>
+        </div>
+        <!-- Сам инпут скрыт, но привязан к кнопке "Заменить фото" -->
+        <input type="file" name="image_file" id="imageFileInput" accept="image/*" class="d-none" onchange="document.getElementById('fileNameDisplay').innerText = this.files[0].name">
+      <% } else { %>
+        <!-- Если фото нет, показываем обычный инпут -->
+        <input type="file" name="image_file" id="imageFileInput" accept="image/*" class="form-control" onchange="document.getElementById('fileNameDisplay').innerText = this.files[0].name">
+      <% } %>
+
+      <!-- Место для отображения имени нового выбранного файла -->
+      <div class="form-text mt-2">
+        <span id="fileNameDisplay" class="text-success fw-bold"></span>
+        <% if (!product || !product.image_url) { %> Выберите файл с компьютера (до 3 МБ). <% } %>
+      </div>
     </div>
 
     <div class="mb-3">
@@ -70,4 +116,41 @@
     <a href="/admin/products" class="btn btn-outline-secondary">Отмена</a>
   </form>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const btn = document.getElementById('btnDeleteImage');
+    if (!btn) return;
+
+    btn.addEventListener('click', function() {
+        if (!confirm('Удалить текущее фото?')) return;
+
+        const id = this.getAttribute('data-id');
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `/admin/products/${id}/delete-image`, true);
+        
+        xhr.onload = function() {
+            if (xhr.status >= 200 && xhr.status < 300) {
+                try {
+                    const res = JSON.parse(xhr.responseText);
+                    if (res.success) {
+                        document.getElementById('currentImageBlock').remove();
+                        // Перезагружаем страницу, чтобы показать пустое поле
+                        window.location.reload();
+                    } else {
+                        alert(res.message || 'Ошибка');
+                    }
+                } catch(e) {
+                    alert('Ошибка парсинга ответа сервера');
+                }
+            } else {
+                alert('Ошибка сервера: ' + xhr.status);
+            }
+        };
+        xhr.onerror = function() { alert('Ошибка соединения'); };
+        xhr.send();
+    });
+});
+</script>
+
 <%- include('../partials/footer') %>

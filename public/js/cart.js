@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
     const alertBox = document.getElementById('alertBox');
-
+    if (!alertBox) return;
     function showAlert(type, message) {
         alertBox.innerHTML = `
             <div class="alert alert-${type} alert-dismissible fade show" role="alert">
@@ -32,6 +32,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ item_id: itemId, action })
                 });
+                if (response.status === 401) {
+                    if (window.showAuthRequired) {
+                        window.showAuthRequired('Сессия истекла. Войдите снова.');
+                    } else {
+                        showAlert('warning', 'Требуется авторизация');
+                    }
+                    return;
+                }
                 const result = await response.json();
                 if (result.success) {
                     if (result.quantity === 0) {
@@ -56,7 +64,6 @@ document.addEventListener('DOMContentLoaded', () => {
             clearErrors();
             const formData = new FormData(form);
             const data = Object.fromEntries(formData.entries());
-
             if (!data.password) {
                 showErrors({ password: 'Введите пароль' });
                 return;
@@ -67,6 +74,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(data)
                 });
+                if (response.status === 401) {
+                    if (window.showAuthRequired) {
+                        window.showAuthRequired('Сессия истекла. Войдите снова, чтобы оформить заказ.');
+                    } else {
+                        showAlert('warning', 'Требуется авторизация');
+                    }
+                    return;
+                }
                 const result = await response.json();
                 if (result.success) {
                     showAlert('success', result.message);

@@ -1,52 +1,81 @@
 <%- include('partials/header') %>
-<div class="container mt-4">
-    <h1 class="mb-4">Наши курсы</h1>
-    <form method="GET" action="/catalog" class="row mb-4 bg-light p-3 rounded shadow-sm">
-        <div class="col-md-4 mb-2">
-            <label class="form-label">Направление</label>
-            <select name="category" class="form-select">
-                <option value="">Все направления</option>
-                <% categories.forEach(cat => { %>
-                    <option value="<%= cat.id %>" <%= currentCategory == cat.id ? 'selected' : '' %>>
-                        <%= cat.name %>
-                    </option>
-                <% }) %>
-            </select>
+<div class="container page">
+    <h1 class="mb-4"><%= title %></h1>
+    <div class="d-flex justify-content-between flex-wrap mb-4">
+        <div class="mb-2">
+            <form method="GET" action="/catalog" class="d-flex align-items-center gap-2">
+                <% if (currentCategory) { %>
+                    <input type="hidden" name="category" value="<%= currentCategory %>">
+                <% } %>
+                <label for="sort" class="form-label mb-0 text-nowrap">Сортировка:</label>
+                <select name="sort" id="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="new" <%= currentSort === 'new' ? 'selected' : '' %>>Сначала новые</option>
+                    <option value="price_asc" <%= currentSort === 'price_asc' ? 'selected' : '' %>>Цена: по возрастанию</option>
+                    <option value="price_desc" <%= currentSort === 'price_desc' ? 'selected' : '' %>>Цена: по убыванию</option>
+                    <option value="name" <%= currentSort === 'name' ? 'selected' : '' %>>По названию</option>
+                    <option value="duration" <%= currentSort === 'duration' ? 'selected' : '' %>>По длительности</option>
+                </select>
+            </form>
         </div>
-        <div class="col-md-4 mb-2">
-            <label class="form-label">Сортировка</label>
-            <select name="sort" class="form-select">
-                <option value="new" <%= currentSort === 'new' ? 'selected' : '' %>>Сначала новые</option>
-                <option value="price_asc" <%= currentSort === 'price_asc' ? 'selected' : '' %>>Цена: по возрастанию</option>
-                <option value="price_desc" <%= currentSort === 'price_desc' ? 'selected' : '' %>>Цена: по убыванию</option>
-                <option value="name" <%= currentSort === 'name' ? 'selected' : '' %>>По наименованию</option>
-                <option value="year" <%= currentSort === 'year' ? 'selected' : '' %>>По длительности</option>
-            </select>
-        </div>
-        <div class="col-md-4 d-flex align-items-end mb-2">
-            <button type="submit" class="btn btn-pink w-100">Применить</button>
-        </div>
-    </form>
-    <div class="row">
-        <% if (products.length === 0) { %>
-            <div class="col-12"><p class="text-center text-muted py-5">Курсов не найдено.</p></div>
-        <% } %>
-        <% products.forEach(product => { %>
-            <div class="col-md-6 col-lg-4 mb-4">
-                <div class="card h-100 shadow-sm">
-                    <a href="/product/<%= product.id %>">
-                        <img src="<%= product.image_url || '/images/no-image.png' %>" class="card-img-top card-img-fixed" alt="<%= product.name %>">
+        <div class="mb-2">
+            <div class="nav nav-pills">
+                <a class="nav-link <%= currentCategory === '' ? 'active bg-pink text-white' : 'text-pink' %>" href="/catalog?sort=<%= currentSort %>">Все</a>
+                <% categories.forEach(c => { %>
+                    <a class="nav-link <%= String(currentCategory) === String(c.id) ? 'active bg-pink text-white' : 'text-pink' %>" 
+                       href="/catalog?sort=<%= currentSort %>&category=<%= c.id %>">
+                        <%= c.name %>
                     </a>
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title">
-                            <a href="/product/<%= product.id %>" class="text-dark text-decoration-none"><%= product.name %></a>
-                        </h5>
-                        <p class="card-text text-muted flex-grow-1 small"><%= product.category_name %></p>
-                        <p class="fw-bold text-pink fs-4 mb-0"><%= product.price %> ₽</p>
+                <% }) %>
+            </div>
+        </div>
+    </div>
+    <div class="row g-4 mb-4">
+        <% if (products.length === 0) { %>
+            <div class="col-12"><div class="alert alert-info">Курсы не найдены.</div></div>
+        <% } else { %>
+            <% products.forEach(p => { %>
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm">
+                        <img src="<%= p.image_url || '/images/no-image.png' %>" class="card-img-top card-img-fixed" alt="<%= p.name %>">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title mb-1"><%= p.name %></h5>
+                            <p class="text-muted small mb-2"><%= p.category_name || 'Без категории' %></p>
+                            <p class="card-text text-truncate" style="max-width: 100%;"><%= p.description %></p>
+                            
+                            <div class="mt-auto d-flex justify-content-between align-items-center">
+                                <span class="text-pink fw-bold fs-5"><%= p.price %> ₽</span>
+                                <a href="/product/<%= p.id %>" class="btn btn-outline-pink btn-sm">Подробнее</a>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
-        <% }) %>
+            <% }) %>
+        <% } %>
     </div>
+    <% if (totalPages > 1) { %>
+        <nav aria-label="Страницы каталога" class="mt-5">
+            <ul class="pagination justify-content-center">
+                <!-- Кнопка "Назад" -->
+                <li class="page-item <%= currentPage === 1 ? 'disabled' : '' %>">
+                    <a class="page-link text-pink" href="/catalog?page=<%= currentPage - 1 %>&sort=<%= currentSort %>&category=<%= currentCategory %>" aria-label="Предыдущая">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+                <% for (let i = 1; i <= totalPages; i++) { %>
+                    <li class="page-item <%= currentPage === i ? 'active' : '' %>">
+                        <a class="page-link <%= currentPage === i ? 'bg-pink text-white border-pink' : 'text-pink' %>" 
+                           href="/catalog?page=<%= i %>&sort=<%= currentSort %>&category=<%= currentCategory %>">
+                           <%= i %>
+                        </a>
+                    </li>
+                <% } %>
+                <li class="page-item <%= currentPage === totalPages ? 'disabled' : '' %>">
+                    <a class="page-link text-pink" href="/catalog?page=<%= currentPage + 1 %>&sort=<%= currentSort %>&category=<%= currentCategory %>" aria-label="Следующая">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    <% } %>
 </div>
 <%- include('partials/footer') %>

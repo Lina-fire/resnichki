@@ -17,7 +17,6 @@ router.get('/cart', isAuthenticated, async (req, res) => {
         const total = result.rows.reduce(
             (sum, item) => sum + Number(item.price) * item.quantity, 0
         );
-
         res.render('cart', {
             title: 'Корзина',
             items: result.rows,
@@ -38,7 +37,7 @@ router.post('/cart/add', isAuthenticated, async (req, res) => {
             [product_id]
         );
         if (product.rows.length === 0) {
-            return res.status(400).json({ success: false, message: 'Товар недоступен' });
+            return res.status(400).json({ success: false, message: 'Места закончились' });
         }
         const existing = await pool.query(
             'SELECT id, quantity FROM cart_items WHERE user_id = $1 AND product_id = $2',
@@ -47,7 +46,7 @@ router.post('/cart/add', isAuthenticated, async (req, res) => {
         if (existing.rows.length > 0) {
             const newQty = existing.rows[0].quantity + 1;
             if (newQty > product.rows[0].stock_quantity) {
-                return res.status(400).json({ success: false, message: 'Недостаточно мест' });
+                return res.status(400).json({ success: false, message: 'Места закончились' });
             }
             await pool.query(
                 'UPDATE cart_items SET quantity = $1, updated_at = NOW() WHERE id = $2',
@@ -68,7 +67,7 @@ router.post('/cart/add', isAuthenticated, async (req, res) => {
 router.post('/cart/update', isAuthenticated, async (req, res) => {
     try {
         const userId = req.session.user.id;
-        const { item_id, action } = req.body; // action: 'inc' | 'dec'
+        const { item_id, action } = req.body;
         const item = await pool.query(`
             SELECT ci.id, ci.quantity, p.stock_quantity
             FROM cart_items ci
@@ -84,18 +83,16 @@ router.post('/cart/update', isAuthenticated, async (req, res) => {
 
         if (action === 'inc') {
             if (current.quantity + 1 > current.stock_quantity) {
-                return res.status(400).json({ success: false, message: 'Недостаточно мест' });
+                return res.status(400).json({ success: false, message: 'Места закончились' });
             }
             newQty += 1;
         } else if (action === 'dec') {
             newQty -= 1;
         }
-
         if (newQty <= 0) {
             await pool.query('DELETE FROM cart_items WHERE id = $1', [item_id]);
             return res.json({ success: true, quantity: 0, message: 'Товар удалён из корзины' });
         }
-
         await pool.query(
             'UPDATE cart_items SET quantity = $1, updated_at = NOW() WHERE id = $2',
             [newQty, item_id]
@@ -107,6 +104,7 @@ router.post('/cart/update', isAuthenticated, async (req, res) => {
     }
 });
 router.post('/cart/checkout', isAuthenticated, async (req, res) => {
+    const client = await pool.connect();
     try {
         const userId = req.session.user.id;
         const { password } = req.body;
@@ -127,63 +125,68 @@ router.post('/cart/checkout', isAuthenticated, async (req, res) => {
                 errors: { password: 'Неверный пароль' }
             });
         }
-        const cart = await pool.query(`
+        await client.query('BEGIN');
+        const cart = await client.query(`
             SELECT ci.product_id, ci.quantity, p.price, p.stock_quantity, p.name
             FROM cart_items ci
             JOIN products p ON p.id = ci.product_id
             WHERE ci.user_id = $1
+            FOR UPDATE OF p
         `, [userId]);
         if (cart.rows.length === 0) {
+            await client.query('ROLLBACK');
             return res.status(400).json({ success: false, message: 'Корзина пуста' });
         }
         for (const item of cart.rows) {
             if (item.quantity > item.stock_quantity) {
+                await client.query('ROLLBACK');
                 return res.status(400).json({
                     success: false,
-                    message: `Недостаточно мест на курс «${item.name}»`
+                    message: `Места закончились на курс «${item.name}»`
                 });
             }
         }
         const total = cart.rows.reduce(
             (sum, item) => sum + Number(item.price) * item.quantity, 0
         );
-        const client = await pool.connect();
-        try {
-            await client.query('BEGIN');
-
-            const orderRes = await client.query(`
-                INSERT INTO orders (user_id, status, total_sum)
-                VALUES ($1, 'new', $2)
-                RETURNING id
-            `, [userId, total]);
-            const orderId = orderRes.rows[0].id;
-            for (const item of cart.rows) {
-                await client.query(`
-                    INSERT INTO order_items (order_id, product_id, quantity, price_at_time)
-                    VALUES ($1, $2, $3, $4)
-                `, [orderId, item.product_id, item.quantity, item.price]);
-                await client.query(`
-                    UPDATE products
-                    SET stock_quantity = stock_quantity - $1
-                    WHERE id = $2
-                `, [item.quantity, item.product_id]);
+        const orderRes = await client.query(`
+            INSERT INTO orders (user_id, status, total_sum)
+            VALUES ($1, 'new', $2)
+            RETURNING id
+        `, [userId, total]);
+        const orderId = orderRes.rows[0].id;
+        for (const item of cart.rows) {
+            // Атомарное списание: если кто-то успел забрать места — rowCount = 0
+            const upd = await client.query(`
+                UPDATE products
+                SET stock_quantity = stock_quantity - $1
+                WHERE id = $2 AND stock_quantity >= $1
+            `, [item.quantity, item.product_id]);
+            if (upd.rowCount === 0) {
+                await client.query('ROLLBACK');
+                return res.status(400).json({
+                    success: false,
+                    message: `Места закончились на курс «${item.name}»`
+                });
             }
-            await client.query('DELETE FROM cart_items WHERE user_id = $1', [userId]);
-            await client.query('COMMIT');
-            return res.json({
-                success: true,
-                message: 'Заказ успешно сформирован!',
-                redirect: '/profile'
-            });
-        } catch (txErr) {
-            await client.query('ROLLBACK');
-            throw txErr;
-        } finally {
-            client.release();
+            await client.query(`
+                INSERT INTO order_items (order_id, product_id, quantity, price_at_time)
+                VALUES ($1, $2, $3, $4)
+            `, [orderId, item.product_id, item.quantity, item.price]);
         }
+        await client.query('DELETE FROM cart_items WHERE user_id = $1', [userId]);
+        await client.query('COMMIT');
+        return res.json({
+            success: true,
+            message: 'Заказ успешно сформирован!',
+            redirect: '/profile'
+        });
     } catch (err) {
+        try { await client.query('ROLLBACK'); } catch (_) {}
         console.error('Ошибка оформления заказа:', err);
         return res.status(500).json({ success: false, message: 'Ошибка сервера' });
+    } finally {
+        client.release();
     }
 });
 module.exports = router;

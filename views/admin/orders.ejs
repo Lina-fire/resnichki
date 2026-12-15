@@ -1,19 +1,22 @@
 <%- include('../partials/header') %>
 <div class="container mt-4">
 
-  <% if (msg) { %>
-    <div class="alert alert-<%= msgType %> alert-dismissible fade show">
+  <% if (typeof msg !== 'undefined' && msg) { %>
+    <div class="alert alert-<%= msgType || 'success' %> alert-dismissible fade show">
       <%= msg %>
       <button class="btn-close" data-bs-dismiss="alert"></button>
     </div>
   <% } %>
+
   <h1 class="mb-4">Заказы</h1>
+
   <ul class="nav nav-pills mb-3">
     <li class="nav-item"><a class="nav-link <%= currentStatus === '' ? 'active' : '' %>" href="/admin/orders">Все</a></li>
     <li class="nav-item"><a class="nav-link <%= currentStatus === 'new' ? 'active' : '' %>" href="/admin/orders?status=new">Новые</a></li>
     <li class="nav-item"><a class="nav-link <%= currentStatus === 'confirmed' ? 'active' : '' %>" href="/admin/orders?status=confirmed">Подтверждённые</a></li>
     <li class="nav-item"><a class="nav-link <%= currentStatus === 'cancelled' ? 'active' : '' %>" href="/admin/orders?status=cancelled">Отменённые</a></li>
   </ul>
+
   <div class="table-responsive bg-white p-3 rounded shadow-sm">
     <table class="table align-middle">
       <thead>
@@ -50,13 +53,17 @@
                 <form method="POST" action="/admin/orders/<%= o.id %>/confirm" class="d-inline">
                   <button class="btn btn-sm btn-success">Подтвердить</button>
                 </form>
-              <% } %>
-              <% if (o.status !== 'cancelled') { %>
-                <form method="POST" action="/admin/orders/<%= o.id %>/cancel" class="d-inline-flex gap-1 mt-1">
+
+                <form method="POST" action="/admin/orders/<%= o.id %>/cancel"
+                      class="d-inline-flex gap-1 mt-1">
                   <input type="text" name="reason" class="form-control form-control-sm"
                          placeholder="Причина отмены" required style="width:170px">
                   <button class="btn btn-sm btn-danger">Отменить</button>
                 </form>
+              <% } else if (o.status === 'confirmed') { %>
+                <span class="text-muted small">Подтверждён — отмена недоступна</span>
+              <% } else { %>
+                <span class="text-muted small">—</span>
               <% } %>
             </td>
           </tr>

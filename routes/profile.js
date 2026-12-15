@@ -25,7 +25,6 @@ router.get('/profile', isAuth, async (req, res) => {
              ORDER BY o.created_at DESC`,
             [userId]
         );
-
         res.render('profile', {
             title: 'Личный кабинет',
             user: req.session.user,
